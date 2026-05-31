@@ -4,7 +4,7 @@
 
 Aplicación web **offline** para la gestión de calificaciones, asistencia y boletines de estudiantes de nivel primario. Funciona completamente en el navegador sin necesidad de conexión a internet (excepto la carga inicial de librerías CDN).
 
-> Creado por **Jorge Polanco** — [WhatsApp](https://wa.me/18097053529) · [GitHub](https://github.com/boreman28)
+> Creado por **Jorge Polanco** — 
 
 ---
 
