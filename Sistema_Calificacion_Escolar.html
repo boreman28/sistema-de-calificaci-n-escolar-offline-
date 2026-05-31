@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Calificación Escolar 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+  :root {
+    --azul: #1a56a0;
+    --azul-claro: #e8f0fb;
+    --azul-medio: #4a7fc1;
+    --verde: #1a7a4a;
+    --verde-claro: #e6f4ec;
+    --rojo: #c0392b;
+    --rojo-claro: #fdecea;
+    --amarillo: #f39c12;
+    --amarillo-claro: #fef9e7;
+    --gris: #f5f6fa;
+    --gris-borde: #dde1ea;
+    --texto: #1a1f2e;
+    --texto-sec: #5a6275;
+    --blanco: #fff;
+    --sombra: 0 2px 12px rgba(26,86,160,0.08);
+    --radio: 10px;
+    --radio-lg: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f8; color: var(--texto); min-height: 100vh; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #1a56a0 0%, #2d7dd2 100%); color: #fff; padding: 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(26,86,160,0.18); }
+  .header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; }
+  .header-logo { display: flex; align-items: center; gap: 12px; }
+  .header-logo svg { width: 36px; height: 36px; }
+  .header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub { font-size: 12px; opacity: 0.75; margin-top: 1px; }
+  .btn-export { background: #fff; color: var(--azul); border: none; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: all .18s; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .btn-export:hover { background: var(--azul-claro); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,86,160,0.18); }
+  .btn-export svg { width: 17px; height: 17px; }
+
+  /* NAV TABS */
+  .nav-tabs { background: var(--blanco); border-bottom: 1.5px solid var(--gris-borde); }
+  .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 0; padding: 0 24px; overflow-x: auto; }
+  .tab { padding: 14px 20px; font-size: 14px; font-weight: 500; color: var(--texto-sec); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; transition: all .18s; display: flex; align-items: center; gap: 7px; }
+  .tab:hover { color: var(--azul); }
+  .tab.active { color: var(--azul); border-bottom-color: var(--azul); font-weight: 600; }
+  .tab svg { width: 16px; height: 16px; }
+
+  /* MAIN */
+  .main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* SECCION */
+  .seccion { display: none; }
+  .seccion.activa { display: block; }
+
+  /* CARD */
+  .card { background: var(--blanco); border-radius: var(--radio-lg); border: 1px solid var(--gris-borde); box-shadow: var(--sombra); margin-bottom: 20px; }
+  .card-header { padding: 18px 24px 14px; border-bottom: 1px solid var(--gris-borde); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .card-title { font-size: 16px; font-weight: 600; color: var(--texto); display: flex; align-items: center; gap: 8px; }
+  .card-title svg { width: 18px; height: 18px; color: var(--azul); }
+  .card-body { padding: 20px 24px; }
+
+  /* GRID DATOS GENERALES */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  /* CAMPO */
+  .campo { display: flex; flex-direction: column; gap: 5px; }
+  .campo label { font-size: 12px; font-weight: 600; color: var(--texto-sec); text-transform: uppercase; letter-spacing: .5px; }
+  .campo input, .campo select { border: 1.5px solid var(--gris-borde); border-radius: 8px; padding: 9px 12px; font-size: 14px; color: var(--texto); background: var(--blanco); transition: border .18s; width: 100%; }
+  .campo input:focus, .campo select:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 3px rgba(26,86,160,0.08); }
+  .campo input[readonly] { background: var(--gris); color: var(--texto-sec); }
+
+  /* TABLA ESTUDIANTES */
+  .tabla-wrap { overflow-x: auto; border-radius: var(--radio); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th { background: var(--azul); color: #fff; padding: 11px 12px; text-align: left; font-weight: 600; font-size: 12px; white-space: nowrap; }
+  thead th:first-child { border-radius: 8px 0 0 0; }
+  thead th:last-child { border-radius: 0 8px 0 0; }
+  tbody tr:nth-child(even) { background: var(--gris); }
+  tbody tr:hover { background: var(--azul-claro); }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid var(--gris-borde); vertical-align: middle; }
+  tbody td input { border: 1.5px solid transparent; border-radius: 6px; padding: 5px 8px; font-size: 13px; width: 100%; min-width: 80px; background: transparent; transition: all .15s; color: var(--texto); }
+  tbody td input:focus { border-color: var(--azul); background: var(--blanco); outline: none; box-shadow: 0 0 0 2px rgba(26,86,160,0.10); }
+  .td-num { text-align: center; }
+  .td-num input { text-align: center; min-width: 56px; }
+  .nota-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 12px; }
+  .nota-a { background: var(--verde-claro); color: var(--verde); }
+  .nota-b { background: var(--azul-claro); color: var(--azul); }
+  .nota-c { background: var(--amarillo-claro); color: #8a6200; }
+  .nota-d { background: var(--rojo-claro); color: var(--rojo); }
+
+  /* TABS MATERIAS */
+  .materia-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .materia-tab { padding: 7px 14px; border-radius: 20px; border: 1.5px solid var(--gris-borde); font-size: 13px; cursor: pointer; transition: all .18s; background: var(--blanco); color: var(--texto-sec); }
+  .materia-tab:hover { border-color: var(--azul); color: var(--azul); }
+  .materia-tab.activa { background: var(--azul); color: #fff; border-color: var(--azul); font-weight: 600; }
+
+  /* ACTIVIDADES */
+  .act-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px 12px; background: var(--gris); border-radius: 8px; }
+  .act-row input { flex: 1; }
+  .act-num { font-size: 12px; font-weight: 700; color: var(--azul); width: 24px; text-align: center; }
+  .btn-small { padding: 5px 12px; border-radius: 6px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .btn-add { background: var(--verde-claro); color: var(--verde); }
+  .btn-add:hover { background: #c5e8d6; }
+  .btn-del { background: var(--rojo-claro); color: var(--rojo); }
+  .btn-del:hover { background: #f5c6c2; }
+  .btn-prim { background: var(--azul); color: #fff; border: none; border-radius: 8px; padding: 9px 20px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .18s; }
+  .btn-prim:hover { background: var(--azul-medio); }
+
+  /* RESUMEN / KPIs */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+  .kpi { background: var(--blanco); border: 1px solid var(--gris-borde); border-radius: var(--radio); padding: 16px 18px; }
+  .kpi-val { font-size: 26px; font-weight: 700; color: var(--azul); }
+  .kpi-lbl { font-size: 12px; color: var(--texto-sec); margin-top: 3px; }
+
+  /* HONOR */
+  .honor-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .honor-card { background: linear-gradient(135deg, #fff9e6 0%, #fffdf4 100%); border: 1.5px solid #f0d060; border-radius: var(--radio); padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+  .honor-pos { font-size: 20px; font-weight: 800; color: #b8860b; width: 36px; text-align: center; }
+  .honor-info { flex: 1; }
+  .honor-nombre { font-weight: 600; font-size: 15px; }
+  .honor-prom { font-size: 13px; color: var(--texto-sec); }
+  .medalla { font-size: 22px; }
+
+  /* ASISTENCIA */
+  .mes-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .mes-tab { padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--gris-borde); font-size: 13px; cursor: pointer; background: var(--blanco); color: var(--texto-sec); transition: all .18s; }
+  .mes-tab.activa { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .asist-badge { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: all .15s; position: relative; }
+  .asist-P { background: var(--verde-claro); color: var(--verde); }
+  .asist-A { background: var(--rojo-claro); color: var(--rojo); }
+  .asist-T { background: var(--amarillo-claro); color: #8a6200; }
+  .asist-vacio { background: var(--gris); color: var(--texto-sec); }
+
+  /* TOOLTIPS */
+  .tooltip-wrap { position: relative; display: inline-flex; }
+  .tooltip-wrap .tooltip-text { visibility: hidden; background: #1a1f2e; color: #fff; font-size: 11px; padding: 5px 10px; border-radius: 6px; position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .tooltip-wrap .tooltip-text::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #1a1f2e; }
+  .tooltip-wrap:hover .tooltip-text { visibility: visible; opacity: 1; }
+  .nota-tooltip { position: relative; }
+  .nota-tooltip .tooltip-text { visibility: hidden; background: #1a1f2e; color: #fff; font-size: 11px; padding: 5px 10px; border-radius: 6px; position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 999; opacity: 0; transition: opacity .2s; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .nota-tooltip .tooltip-text::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #1a1f2e; }
+  .nota-tooltip:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+  /* HORARIO */
+  .horario-table { min-width: 700px; }
+  .horario-table th { background: var(--azul); color: #fff; padding: 10px; text-align: center; }
+  .horario-table td { padding: 6px; vertical-align: middle; }
+  .horario-table input { text-align: center; }
+  .hora-lbl { background: var(--azul-claro); color: var(--azul); font-size: 12px; font-weight: 600; border-radius: 6px; padding: 4px 8px; text-align: center; }
+  .receso { background: #fffbe6; text-align: center; color: #8a6200; font-weight: 600; font-size: 13px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--verde); color: #fff; padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.18); transform: translateY(80px); opacity: 0; transition: all .3s; z-index: 9999; display: flex; align-items: center; gap: 8px; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* BOLETÍN */
+  .boletin { max-width: 680px; margin: 0 auto; background: var(--blanco); border: 2px solid var(--azul); border-radius: var(--radio-lg); overflow: hidden; }
+  .boletin-header { background: var(--azul); color: #fff; padding: 20px 24px; text-align: center; }
+  .boletin-header h2 { font-size: 20px; font-weight: 700; }
+  .boletin-header p { font-size: 13px; opacity: .8; margin-top: 3px; }
+  .boletin-info { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 16px 24px; background: var(--azul-claro); border-bottom: 1px solid var(--gris-borde); }
+  .boletin-info-item { font-size: 13px; }
+  .boletin-info-item span { font-weight: 600; display: block; color: var(--azul); }
+  .boletin-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .boletin-table th { background: var(--azul); color: #fff; padding: 9px 14px; font-size: 13px; text-align: center; }
+  .boletin-table td { padding: 9px 14px; border-bottom: 1px solid var(--gris-borde); font-size: 14px; }
+  .boletin-table td:first-child { font-weight: 500; }
+  .boletin-table td:not(:first-child) { text-align: center; }
+  .boletin-table tr:nth-child(even) { background: var(--gris); }
+  .boletin-footer { padding: 14px 24px; background: var(--azul); color: #fff; text-align: center; font-size: 13px; }
+  .est-selector { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .header-title { font-size: 16px; }
+    .main { padding: 14px; }
+  }
+
+  /* SEGURIDAD - LOGIN */
+  #login-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1a56a0 0%, #102a4d 100%);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+  .login-card {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 40px;
+    border-radius: var(--radio-lg);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    animation: fadeIn 0.5s ease-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .login-logo { margin-bottom: 20px; color: var(--azul); }
+  .login-logo svg { width: 60px; height: 60px; }
+  .login-input {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--gris-borde);
+    border-radius: 12px;
+    font-size: 16px;
+    margin-bottom: 20px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .login-input:focus { border-color: var(--azul); outline: none; box-shadow: 0 0 0 4px rgba(26,86,160,0.1); }
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-login:hover { background: #154680; transform: translateY(-2px); }
+  .login-msg { font-size: 14px; color: var(--rojo); margin-top: 10px; display: none; }
+
+  /* FOOTER */
+  .footer-global {
+    max-width: 1200px;
+    margin: 40px auto 20px;
+    padding: 24px;
+    background: var(--blanco);
+    border-radius: var(--radio-lg);
+    border: 1px solid var(--gris-borde);
+    box-shadow: var(--sombra);
+    text-align: center;
+    color: var(--texto-sec);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  .footer-item h4 {
+    font-size: 13px;
+    color: var(--azul);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .footer-item p { font-size: 14px; line-height: 1.5; }
+  .footer-bottom {
+    padding-top: 20px;
+    border-top: 1px solid var(--gris-borde);
+    font-size: 12px;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE SEGURIDAD -->
+<div id="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <h2 style="margin-bottom: 10px; color: #1a1f2e;">Acceso Seguro</h2>
+    <p style="color: #5a6275; margin-bottom: 30px; font-size: 14px;">Ingrese su contraseña maestra para gestionar el año 2026.</p>
+    <input type="password" id="pass-input" class="login-input" placeholder="Contraseña">
+    <button class="btn-login" onclick="verificarAcceso()">Desbloquear Sistema</button>
+    <p id="login-error" class="login-msg">Contraseña incorrecta. Intente de nuevo.</p>
+    <p style="margin-top: 20px; font-size: 11px; color: #a0aec0;">Libreta Digital Segura v2.0</p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="8" fill="rgba(255,255,255,0.15)"/><path d="M8 26l5-12 5 8 4-5 6 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="10" r="3.5" fill="#fbbf24"/></svg>
+      <div>
+        <div class="header-title">Sistema de Calificación Escolar</div>
+        <div class="header-sub">Año Lectivo 2026 · Gestión Académica Digital</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-export" onclick="bloquearSistema()" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Bloquear
+      </button>
+      <button class="btn-export" onclick="document.getElementById('file-import').click()" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Importar Excel
+      </button>
+      <input type="file" id="file-import" accept=".xlsx,.xls,.xlsm" style="display:none" onchange="importarExcel(this)">
+      <button class="btn-export" onclick="exportarExcel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M8 13h8M8 17h5"/></svg>
+        Exportar a Excel
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="nav-tabs">
+  <div class="nav-inner">
+    <div class="tab active" onclick="cambiarTab('datos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Datos del Aula
+    </div>
+    <div class="tab" onclick="cambiarTab('estudiantes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Estudiantes
+    </div>
+    <div class="tab" onclick="cambiarTab('calificaciones')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+      Calificaciones
+    </div>
+    <div class="tab" onclick="cambiarTab('asistencia')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Asistencia
+    </div>
+    <div class="tab" onclick="cambiarTab('boletin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      Boletín
+    </div>
+    <div class="tab" onclick="cambiarTab('honor')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+      Cuadro de Honor
+    </div>
+    <div class="tab" onclick="cambiarTab('horario')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M12 14v4M12 14h3"/></svg>
+      Horario
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ===== DATOS DEL AULA ===== -->
+<div id="sec-datos" class="seccion activa">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        Información del Centro Educativo
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="campo"><label>Nombre de la Escuela</label><input id="d-escuela" type="text" value="nombre de la escuela" placeholder="Ej: Escuela Primaria Juan Pablo II"></div>
+        <div class="campo"><label>Nombre del Docente</label><input id="d-docente" type="text" value="mi nombre" placeholder="Ej: Prof. María González"></div>
+      </div>
+      <div class="grid-4">
+        <div class="campo"><label>Grado</label><input id="d-grado" type="text" value="5° B" placeholder="5° B"></div>
+        <div class="campo"><label>Aula N°</label><input id="d-aula" type="text" value="7" placeholder="7"></div>
+        <div class="campo"><label>Jornada</label>
+          <select id="d-jornada"><option value="AM">AM</option><option value="PM">PM</option></select>
+        </div>
+        <div class="campo"><label>Año Lectivo</label><input id="d-anio" type="number" value="2026"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Asignaturas del Grado
+      </div>
+      <button class="btn-prim" onclick="agregarMateria()" style="font-size:13px;padding:7px 14px">+ Agregar Materia</button>
+    </div>
+    <div class="card-body">
+      <div id="lista-materias"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Seguridad y Acceso
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="campo">
+          <label>Nueva Contraseña Maestra</label>
+          <input id="new-pass" type="password" placeholder="Mínimo 4 caracteres">
+        </div>
+        <div class="campo">
+          <label>&nbsp;</label>
+          <button class="btn-prim" onclick="actualizarPassword()">Actualizar Contraseña</button>
+        </div>
+      </div>
+      <p style="font-size: 11px; color: var(--texto-sec); margin-top: 12px; font-style: italic;">Nota: La contraseña se guarda localmente en este navegador.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ESTUDIANTES ===== -->
+<div id="sec-estudiantes" class="seccion">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Registro de Estudiantes
+      </div>
+      <button class="btn-prim" onclick="agregarEstudiante()" style="font-size:13px;padding:7px 14px">+ Agregar Estudiante</button>
+    </div>
+    <div class="card-body">
+      <div class="tabla-wrap">
+        <table id="tabla-est">
+          <thead>
+            <tr>
+              <th>N°</th><th>Nombre del Estudiante</th><th>Cédula</th><th>Sexo</th>
+              <th>Fecha Nacimiento</th><th>Condición</th><th>Nombre Acudiente</th><th>Teléfono</th><th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="body-est"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CALIFICACIONES ===== -->
+<div id="sec-calificaciones" class="seccion">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+        Registro de Calificaciones por Trimestre
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:13px;color:var(--texto-sec)">Trimestre:</label>
+        <select id="sel-tri" onchange="renderCalif()" style="border:1.5px solid var(--gris-borde);border-radius:8px;padding:6px 10px;font-size:14px">
+          <option value="1">I Trimestre</option>
+          <option value="2">II Trimestre</option>
+          <option value="3">III Trimestre</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="materia-tabs" id="materia-tabs-calif"></div>
+      <div id="calif-contenido"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ASISTENCIA ===== -->
+<div id="sec-asistencia" class="seccion">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Control de Asistencia
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:13px;color:var(--texto-sec)">Trimestre:</label>
+        <select id="sel-tri-asist" onchange="renderAsistencia()" style="border:1.5px solid var(--gris-borde);border-radius:8px;padding:6px 10px;font-size:14px">
+          <option value="1">I Trimestre</option><option value="2">II Trimestre</option><option value="3">III Trimestre</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="mes-tabs" id="mes-tabs"></div>
+      <div style="display:flex;gap:16px;margin-bottom:14px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--texto-sec)">Leyenda:</span>
+        <span class="asist-badge asist-P">P</span><span style="font-size:12px;margin-right:8px">Presente</span>
+        <span class="asist-badge asist-A">A</span><span style="font-size:12px;margin-right:8px">Ausente</span>
+        <span class="asist-badge asist-T">T</span><span style="font-size:12px">Tardanza</span>
+      </div>
+      <div id="asist-contenido" class="tabla-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BOLETÍN ===== -->
+<div id="sec-boletin" class="seccion">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+        Boletín de Calificaciones
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="est-selector">
+        <label style="font-size:13px;font-weight:600;color:var(--texto-sec)">Estudiante:</label>
+        <select id="sel-est-boletin" onchange="renderBoletin()" style="border:1.5px solid var(--gris-borde);border-radius:8px;padding:7px 12px;font-size:14px;flex:1;max-width:300px"></select>
+      </div>
+      <div id="boletin-contenido"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CUADRO DE HONOR ===== -->
+<div id="sec-honor" class="seccion">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+        Cuadro de Honor
+      </div>
+    </div>
+    <div class="card-body">
+      <div id="honor-kpis" class="kpi-grid" style="margin-bottom:20px"></div>
+      <div id="honor-lista" class="honor-lista"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HORARIO ===== -->
+<div id="sec-horario" class="seccion">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+        Horario Semanal de Clases
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="tabla-wrap">
+        <table class="horario-table" id="tabla-horario">
+          <thead>
+            <tr>
+              <th style="width:110px">Hora</th>
+              <th>Lunes</th><th>Martes</th><th>Miércoles</th><th>Jueves</th><th>Viernes</th>
+            </tr>
+          </thead>
+          <tbody id="body-horario"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer-global">
+  <div class="footer-grid">
+    <div class="footer-item">
+      <h4>Calendario Escolar 2026</h4>
+      <p><strong>Inicio de clases:</strong> 2 de marzo<br><strong>Culminación:</strong> 18 de diciembre</p>
+    </div>
+    <div class="footer-item">
+      <h4>I Trimestre</h4>
+      <p>2 de marzo al 29 de mayo<br><strong>Receso:</strong> 1 al 5 de junio</p>
+    </div>
+    <div class="footer-item">
+      <h4>Periodo Académico</h4>
+      <p>Duración total de 42 semanas de organización docente y atención a estudiantes.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <small>© 2025-2026 Sistema de Calificaciones · Creado por <strong>Jorge Polanco</strong></small>
+    <div style="margin-top: 10px; display: flex; justify-content: center; gap: 15px;">
+      <a href="https://wa.me/50765360544" target="_blank" style="color: #25d366; text-decoration: none; font-size: 18px;">
+        <i class="fab fa-whatsapp"></i>
+      </a>
+      <a href="https://github.com/boreman28" target="_blank" style="color: #1a1f2e; text-decoration: none; font-size: 18px;">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><polyline points="20,6 9,17 4,12"/></svg>
+  <span id="toast-msg">Guardado exitosamente</span>
+</div>
+
+<script>
+// ==================== DATOS GLOBALES ====================
+let materias = [
+  'ESPAÑOL','RELIGIÓN','C.SOCIALES','INGLÉS','EXPR. ARTÍSTICA',
+  'MATEMÁTICAS','C. NATURALES','SALUD Y ED. FÍSICA','TECNOLOGÍA'
+];
+
+let estudiantes = [
+  { id:1, nombre:'HUGO', cedula:'4-000-001', sexo:'M', nacimiento:'2015-01-01', condicion:'Regular', acudiente:'', telefono:'' },
+  { id:2, nombre:'PACO', cedula:'4-000-002', sexo:'M', nacimiento:'2015-06-15', condicion:'Regular', acudiente:'', telefono:'' },
+  { id:3, nombre:'LUIS', cedula:'4-000-003', sexo:'M', nacimiento:'2015-09-20', condicion:'Regular', acudiente:'', telefono:'' },
+];
+
+// calificaciones[tri][matIdx][estIdx][actIdx]
+let calificaciones = {};
+let actividades = {};  // actividades[tri][matIdx] = [{nombre, fecha}...]
+
+// asistencia[tri][mes][estIdx][dia] = 'P'|'A'|'T'|''
+let asistencia = {};
+
+let mesesPorTri = {
+  '1': ['Marzo','Abril','Mayo'],
+  '2': ['Junio','Julio','Agosto'],
+  '3': ['Septiembre','Octubre','Noviembre']
+};
+
+let horario = {}; // horario[hora][dia]
+let horarioHoras = [
+  '7:00 - 7:45','7:45 - 8:30','8:30 - 9:15','9:15 - 10:00',
+  'RECESO','10:15 - 11:00','11:00 - 11:45','11:45 - 12:30'
+];
+
+let matActiva = { calif: 0, asist: 0 };
+let mesActivo = '1';
+let tabActual = 'datos';
+
+// Helpers para tooltips de fechas
+function formatFecha(f) {
+  if(!f) return '';
+  let parts = f.split('-');
+  if(parts.length===3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return f;
+}
+function getMesNumero(mesNombre) {
+  const mapa = {Marzo:'03',Abril:'04',Mayo:'05',Junio:'06',Julio:'07',Agosto:'08',Septiembre:'09',Octubre:'10',Noviembre:'11',Diciembre:'12',Enero:'01',Febrero:'02'};
+  return mapa[mesNombre]||'01';
+}
+let passwordMaestra = localStorage.getItem('libreta_pass_2026') || "2026";
+
+// ==================== SEGURIDAD ====================
+function verificarAcceso() {
+  const input = document.getElementById('pass-input').value;
+  const error = document.getElementById('login-error');
+  
+  if (input === passwordMaestra) {
+    document.getElementById('login-overlay').style.display = 'none';
+    if(!window.sistemaIniciado) {
+      init();
+      window.sistemaIniciado = true;
+    }
+    toast("Sistema desbloqueado");
+  } else {
+    error.style.display = 'block';
+    document.getElementById('pass-input').value = '';
+    document.getElementById('pass-input').focus();
+    const card = document.querySelector('.login-card');
+    card.style.animation = 'none';
+    setTimeout(() => card.style.animation = 'shake 0.4s', 10);
+  }
+}
+
+function actualizarPassword() {
+  const newPass = document.getElementById('new-pass').value;
+  if(newPass.length < 4) {
+    alert("La contraseña debe tener al menos 4 caracteres por seguridad.");
+    return;
+  }
+  if(confirm("¿Está seguro de cambiar la contraseña maestra? No la olvide, es necesaria para acceder.")) {
+    localStorage.setItem('libreta_pass_2026', newPass);
+    passwordMaestra = newPass;
+    document.getElementById('new-pass').value = '';
+    toast("¡Contraseña actualizada!");
+  }
+}
+
+function bloquearSistema() {
+  document.getElementById('pass-input').value = '';
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-overlay').style.display = 'flex';
+  toast("Sesión cerrada");
+}
+
+// Agregar estilo de vibración dinámicamente
+const style = document.createElement('style');
+style.innerHTML = `@keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }`;
+document.head.appendChild(style);
+
+// Permitir entrar con la tecla Enter
+document.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter' && document.getElementById('login-overlay').style.display !== 'none') {
+    verificarAcceso();
+  }
+});
+
+// ==================== INIT ====================
+function init() {
+  // Init calificaciones y actividades
+  for(let t=1;t<=3;t++) {
+    calificaciones[t] = {};
+    actividades[t] = {};
+    for(let m=0;m<materias.length;m++) {
+      actividades[t][m] = Array.from({length:5}, (_,i) => ({nombre:`Actividad ${i+1}`, fecha:''}));
+      calificaciones[t][m] = {};
+      for(let e=0;e<estudiantes.length;e++) {
+        calificaciones[t][m][e] = Array(5).fill('');
+      }
+    }
+    asistencia[t] = {};
+    mesesPorTri[String(t)].forEach(mes => {
+      asistencia[t][mes] = {};
+      for(let e=0;e<estudiantes.length;e++) {
+        asistencia[t][mes][e] = Array(30).fill('');
+      }
+    });
+  }
+  // Horario vacío
+  horarioHoras.forEach(h => { horario[h] = {}; });
+
+  renderMaterias();
+  renderEstudiantes();
+  renderCalif();
+  renderAsistencia();
+  renderHorario();
+  renderHonor();
+  renderBoletinSelector();
+}
+
+// ==================== TABS ====================
+function cambiarTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('sec-'+id).classList.add('activa');
+  tabActual = id;
+  if(id==='calificaciones') renderCalif();
+  if(id==='asistencia') renderAsistencia();
+  if(id==='honor') renderHonor();
+  if(id==='boletin') { renderBoletinSelector(); renderBoletin(); }
+}
+
+// ==================== MATERIAS ====================
+function renderMaterias() {
+  const cont = document.getElementById('lista-materias');
+  cont.innerHTML = '';
+  materias.forEach((m,i) => {
+    const row = document.createElement('div');
+    row.className = 'act-row';
+    row.innerHTML = `<span class="act-num">${i+1}</span>
+      <div class="campo" style="flex:1;margin:0"><input type="text" value="${m}" onchange="materias[${i}]=this.value;sincronizarMateriasExtra()" placeholder="Nombre de la asignatura"></div>
+      <button class="btn-small btn-del" onclick="eliminarMateria(${i})">✕ Eliminar</button>`;
+    cont.appendChild(row);
+  });
+}
+
+function agregarMateria() {
+  materias.push('Nueva Materia');
+  // extender calificaciones y actividades
+  for(let t=1;t<=3;t++) {
+    let m = materias.length-1;
+    actividades[t][m] = Array.from({length:5}, (_,i) => ({nombre:`Actividad ${i+1}`, fecha:''}));
+    calificaciones[t][m] = {};
+    for(let e=0;e<estudiantes.length;e++) {
+      calificaciones[t][m][e] = Array(5).fill('');
+    }
+  }
+  renderMaterias();
+}
+
+function eliminarMateria(i) {
+  if(materias.length <= 1) { toast('Debe haber al menos una materia'); return; }
+  materias.splice(i,1);
+  for(let t=1;t<=3;t++) {
+    delete actividades[t][i];
+    delete calificaciones[t][i];
+    // reindexar
+    let newAct = {}, newCal = {};
+    Object.keys(actividades[t]).forEach(k => {
+      let nk = parseInt(k) > i ? parseInt(k)-1 : parseInt(k);
+      newAct[nk] = actividades[t][k];
+      newCal[nk] = calificaciones[t][k];
+    });
+    actividades[t] = newAct;
+    calificaciones[t] = newCal;
+  }
+  renderMaterias();
+  if(matActiva.calif >= materias.length) matActiva.calif = 0;
+  renderCalif();
+}
+
+function sincronizarMateriasExtra() {}
+
+// ==================== ESTUDIANTES ====================
+function renderEstudiantes() {
+  const tbody = document.getElementById('body-est');
+  tbody.innerHTML = '';
+  estudiantes.forEach((e,i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td><input type="text" value="${e.nombre}" onchange="estudiantes[${i}].nombre=this.value" style="min-width:140px"></td>
+      <td><input type="text" value="${e.cedula}" onchange="estudiantes[${i}].cedula=this.value" style="min-width:100px"></td>
+      <td>
+        <select onchange="estudiantes[${i}].sexo=this.value" style="border:1.5px solid var(--gris-borde);border-radius:6px;padding:5px 8px;font-size:13px">
+          <option ${e.sexo==='M'?'selected':''}>M</option>
+          <option ${e.sexo==='F'?'selected':''}>F</option>
+        </select>
+      </td>
+      <td><input type="date" value="${e.nacimiento}" onchange="estudiantes[${i}].nacimiento=this.value"></td>
+      <td>
+        <select onchange="estudiantes[${i}].condicion=this.value" style="border:1.5px solid var(--gris-borde);border-radius:6px;padding:5px 8px;font-size:13px">
+          <option ${e.condicion==='Regular'?'selected':''}>Regular</option>
+          <option ${e.condicion==='Especial'?'selected':''}>Especial</option>
+          <option ${e.condicion==='Traslado'?'selected':''}>Traslado</option>
+        </select>
+      </td>
+      <td><input type="text" value="${e.acudiente}" onchange="estudiantes[${i}].acudiente=this.value" style="min-width:120px" placeholder="Nombre acudiente"></td>
+      <td><input type="tel" value="${e.telefono}" onchange="estudiantes[${i}].telefono=this.value" style="min-width:90px" placeholder="Teléfono"></td>
+      <td><button class="btn-small btn-del" onclick="eliminarEstudiante(${i})">✕</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function agregarEstudiante() {
+  let e = { id: Date.now(), nombre:'', cedula:'', sexo:'M', nacimiento:'', condicion:'Regular', acudiente:'', telefono:'' };
+  estudiantes.push(e);
+  let ei = estudiantes.length-1;
+  for(let t=1;t<=3;t++) {
+    for(let m=0;m<materias.length;m++) {
+      if(!calificaciones[t][m]) calificaciones[t][m] = {};
+      let acts = actividades[t][m] ? actividades[t][m].length : 5;
+      calificaciones[t][m][ei] = Array(acts).fill('');
+    }
+    Object.keys(asistencia[t]).forEach(mes => {
+      asistencia[t][mes][ei] = Array(30).fill('');
+    });
+  }
+  renderEstudiantes();
+}
+
+function eliminarEstudiante(i) {
+  if(estudiantes.length <= 1) { toast('Debe haber al menos un estudiante'); return; }
+  estudiantes.splice(i,1);
+  for(let t=1;t<=3;t++) {
+    for(let m=0;m<materias.length;m++) {
+      if(!calificaciones[t][m]) continue;
+      let newC = {};
+      Object.keys(calificaciones[t][m]).forEach(k => {
+        let nk = parseInt(k) > i ? parseInt(k)-1 : parseInt(k);
+        if(parseInt(k) !== i) newC[nk] = calificaciones[t][m][k];
+      });
+      calificaciones[t][m] = newC;
+    }
+    Object.keys(asistencia[t]).forEach(mes => {
+      let newA = {};
+      Object.keys(asistencia[t][mes]).forEach(k => {
+        let nk = parseInt(k) > i ? parseInt(k)-1 : parseInt(k);
+        if(parseInt(k) !== i) newA[nk] = asistencia[t][mes][k];
+      });
+      asistencia[t][mes] = newA;
+    });
+  }
+  renderEstudiantes();
+}
+
+// ==================== CALIFICACIONES ====================
+function renderCalif() {
+  const tri = parseInt(document.getElementById('sel-tri').value);
+  const tabsCont = document.getElementById('materia-tabs-calif');
+  tabsCont.innerHTML = '';
+  materias.forEach((m,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'materia-tab' + (i===matActiva.calif?' activa':'');
+    btn.textContent = m;
+    btn.onclick = () => { matActiva.calif = i; renderCalif(); };
+    tabsCont.appendChild(btn);
+  });
+
+  const mi = matActiva.calif;
+  const acts = actividades[tri][mi] || [];
+  const cont = document.getElementById('calif-contenido');
+
+  // Actividades header
+  let html = `<div style="background:var(--azul-claro);border-radius:10px;padding:16px;margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <span style="font-weight:600;font-size:14px;color:var(--azul)">Actividades - ${materias[mi]}</span>
+      <button class="btn-small btn-add" onclick="agregarActividad(${tri},${mi})">+ Actividad</button>
+    </div>
+    <div id="acts-lista">`;
+  acts.forEach((a,ai) => {
+    html += `<div class="act-row" style="background:var(--blanco)">
+      <span class="act-num">${ai+1}</span>
+      <div class="campo" style="flex:2;margin:0"><input type="text" value="${a.nombre}" onchange="actividades[${tri}][${mi}][${ai}].nombre=this.value" placeholder="Nombre actividad"></div>
+      <div class="campo" style="flex:1;margin:0"><input type="date" value="${a.fecha}" onchange="actividades[${tri}][${mi}][${ai}].fecha=this.value"></div>
+      <button class="btn-small btn-del" onclick="eliminarActividad(${tri},${mi},${ai})">✕</button>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // Tabla de notas
+  html += `<div class="tabla-wrap"><table><thead><tr>
+    <th>N°</th><th>Estudiante</th>`;
+  acts.forEach((a,ai) => { html += `<th>${ai+1}. ${a.nombre}</th>`; });
+  html += `<th>Promedio</th></tr></thead><tbody>`;
+
+  estudiantes.forEach((e,ei) => {
+    html += `<tr><td>${ei+1}</td><td>${e.nombre}</td>`;
+    let sum=0, cnt=0;
+    acts.forEach((a,ai) => {
+      let val = (calificaciones[tri][mi] && calificaciones[tri][mi][ei]) ? (calificaciones[tri][mi][ei][ai]||'') : '';
+      if(val!=='' && !isNaN(val)) { sum+=parseFloat(val); cnt++; }
+      let fechaTip = a.fecha ? `Evaluación: ${formatFecha(a.fecha)}` : 'Sin fecha asignada';
+      html += `<td class="td-num nota-tooltip"><input type="number" min="0" max="5" step="0.1" value="${val}"
+        onchange="setNota(${tri},${mi},${ei},${ai},this.value)"><span class="tooltip-text">📅 ${fechaTip}</span></td>`;
+    });
+    let prom = cnt>0 ? (sum/cnt).toFixed(1) : '-';
+    let cls = prom==='-'?'':'nota-'+(prom>=4.5?'a':prom>=3.5?'b':prom>=2.5?'c':'d');
+    html += `<td class="td-num"><span class="nota-badge ${cls}">${prom}</span></td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+  cont.innerHTML = html;
+}
+
+function setNota(tri,mi,ei,ai,val) {
+  if(!calificaciones[tri][mi]) calificaciones[tri][mi]={};
+  if(!calificaciones[tri][mi][ei]) calificaciones[tri][mi][ei]=[];
+  calificaciones[tri][mi][ei][ai] = val;
+  // Actualizar promedio visual
+  let row = event.target.closest('tr');
+  let inputs = row.querySelectorAll('input[type=number]');
+  let sum=0,cnt=0;
+  inputs.forEach(inp => { let v=parseFloat(inp.value); if(!isNaN(v)){sum+=v;cnt++;} });
+  let prom = cnt>0?(sum/cnt).toFixed(1):'-';
+  let badge = row.querySelector('.nota-badge');
+  badge.textContent = prom;
+  badge.className = 'nota-badge ' + (prom==='-'?'':`nota-${prom>=4.5?'a':prom>=3.5?'b':prom>=2.5?'c':'d'}`);
+}
+
+function agregarActividad(tri,mi) {
+  if(!actividades[tri][mi]) actividades[tri][mi]=[];
+  let ai = actividades[tri][mi].length;
+  actividades[tri][mi].push({nombre:`Actividad ${ai+1}`,fecha:''});
+  estudiantes.forEach((_,ei) => {
+    if(!calificaciones[tri][mi]) calificaciones[tri][mi]={};
+    if(!calificaciones[tri][mi][ei]) calificaciones[tri][mi][ei]=[];
+    calificaciones[tri][mi][ei].push('');
+  });
+  renderCalif();
+}
+
+function eliminarActividad(tri,mi,ai) {
+  actividades[tri][mi].splice(ai,1);
+  estudiantes.forEach((_,ei) => {
+    if(calificaciones[tri][mi] && calificaciones[tri][mi][ei])
+      calificaciones[tri][mi][ei].splice(ai,1);
+  });
+  renderCalif();
+}
+
+// ==================== ASISTENCIA ====================
+function renderAsistencia() {
+  const tri = parseInt(document.getElementById('sel-tri-asist').value);
+  const meses = mesesPorTri[String(tri)];
+
+  // mes tabs
+  const mt = document.getElementById('mes-tabs');
+  mt.innerHTML = '';
+  meses.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'mes-tab' + (m===mesActivo?' activa':'');
+    b.textContent = m;
+    b.onclick = () => { mesActivo = m; renderAsistencia(); };
+    mt.appendChild(b);
+  });
+  if(!meses.includes(mesActivo)) mesActivo = meses[0];
+
+  // dias del mes (simplificado a 30)
+  const dias = 30;
+  if(!asistencia[tri]) asistencia[tri]={};
+  if(!asistencia[tri][mesActivo]) {
+    asistencia[tri][mesActivo]={};
+    for(let e=0;e<estudiantes.length;e++) asistencia[tri][mesActivo][e]=Array(dias).fill('');
+  }
+
+  let html = `<table><thead><tr><th>N°</th><th>Estudiante</th>`;
+  for(let d=1;d<=dias;d++) html+=`<th>${d}</th>`;
+  html+=`<th>P</th><th>A</th><th>T</th></tr></thead><tbody>`;
+
+  estudiantes.forEach((e,ei) => {
+    if(!asistencia[tri][mesActivo][ei]) asistencia[tri][mesActivo][ei]=Array(dias).fill('');
+    html+=`<tr><td>${ei+1}</td><td>${e.nombre}</td>`;
+    let P=0,A=0,T=0;
+    let anioVal = document.getElementById('d-anio').value||'2026';
+    let mesNum = getMesNumero(mesActivo);
+    for(let d=0;d<dias;d++) {
+      let v = asistencia[tri][mesActivo][ei][d]||'';
+      let cls = v?`asist-${v}`:'asist-vacio';
+      if(v==='P')P++; if(v==='A')A++; if(v==='T')T++;
+      let diaStr = String(d+1).padStart(2,'0');
+      let fechaTip = `${diaStr}/${mesNum}/${anioVal}`;
+      html+=`<td class="td-num"><span class="tooltip-wrap"><button class="asist-badge ${cls}" onclick="toggleAsist(${tri},'${mesActivo}',${ei},${d},this)">${v||'·'}</button><span class="tooltip-text">📅 ${fechaTip}</span></span></td>`;
+    }
+    html+=`<td style="font-weight:600;color:var(--verde)">${P}</td>
+           <td style="font-weight:600;color:var(--rojo)">${A}</td>
+           <td style="font-weight:600;color:var(--amarillo)">${T}</td></tr>`;
+  });
+  html+=`</tbody></table>`;
+  document.getElementById('asist-contenido').innerHTML=html;
+}
+
+function toggleAsist(tri,mes,ei,d,btn) {
+  const seq = ['','P','A','T'];
+  let cur = asistencia[tri][mes][ei][d]||'';
+  let next = seq[(seq.indexOf(cur)+1)%seq.length];
+  asistencia[tri][mes][ei][d]=next;
+  btn.className='asist-badge '+(next?`asist-${next}`:'asist-vacio');
+  btn.textContent=next||'·';
+  // recalc totales
+  let row=btn.closest('tr'), P=0,A=0,T=0;
+  row.querySelectorAll('.asist-badge').forEach(b=>{
+    if(b.textContent==='P')P++;
+    if(b.textContent==='A')A++;
+    if(b.textContent==='T')T++;
+  });
+  let tds=row.querySelectorAll('td');
+  tds[tds.length-3].textContent=P;
+  tds[tds.length-2].textContent=A;
+  tds[tds.length-1].textContent=T;
+}
+
+// ==================== HONOR ====================
+function renderHonor() {
+  // Calcular promedios generales por estudiante
+  let promedios = estudiantes.map((e,ei) => {
+    let total=0,cnt=0;
+    for(let t=1;t<=3;t++) {
+      for(let m=0;m<materias.length;m++) {
+        if(!calificaciones[t][m]||!calificaciones[t][m][ei]) continue;
+        let vals = calificaciones[t][m][ei].filter(v=>v!==''&&!isNaN(v)).map(Number);
+        if(vals.length) { total+=vals.reduce((a,b)=>a+b,0)/vals.length; cnt++; }
+      }
+    }
+    return { nombre:e.nombre, prom: cnt>0?(total/cnt).toFixed(2):0 };
+  }).filter(x=>x.prom>0).sort((a,b)=>b.prom-a.prom);
+
+  const kpis = document.getElementById('honor-kpis');
+  const lista = document.getElementById('honor-lista');
+  let prom_gral = promedios.length ? (promedios.reduce((a,b)=>a+parseFloat(b.prom),0)/promedios.length).toFixed(2) : 0;
+  let excelentes = promedios.filter(x=>parseFloat(x.prom)>=4.5).length;
+
+  kpis.innerHTML = `
+    <div class="kpi"><div class="kpi-val">${estudiantes.length}</div><div class="kpi-lbl">Total estudiantes</div></div>
+    <div class="kpi"><div class="kpi-val">${prom_gral}</div><div class="kpi-lbl">Promedio general del grupo</div></div>
+    <div class="kpi"><div class="kpi-val">${excelentes}</div><div class="kpi-lbl">Estudiantes en honor (≥4.5)</div></div>
+    <div class="kpi"><div class="kpi-val">${promedios.length>0?promedios[0].prom:'-'}</div><div class="kpi-lbl">Nota más alta</div></div>`;
+
+  let medallas = ['🥇','🥈','🥉'];
+  lista.innerHTML = promedios.length ? promedios.map((p,i) => `
+    <div class="honor-card">
+      <div class="honor-pos">${i<3?medallas[i]:i+1}</div>
+      <div class="honor-info">
+        <div class="honor-nombre">${p.nombre}</div>
+        <div class="honor-prom">Promedio: ${p.prom}</div>
+      </div>
+    </div>`).join('') : '<p style="color:var(--texto-sec)">No hay calificaciones registradas aún.</p>';
+}
+
+// ==================== BOLETÍN ====================
+function renderBoletinSelector() {
+  const sel = document.getElementById('sel-est-boletin');
+  sel.innerHTML = estudiantes.map((e,i)=>`<option value="${i}">${e.nombre}</option>`).join('');
+}
+
+function renderBoletin() {
+  const ei = parseInt(document.getElementById('sel-est-boletin').value)||0;
+  const e = estudiantes[ei];
+  if(!e) return;
+  const escuela = document.getElementById('d-escuela').value;
+  const docente = document.getElementById('d-docente').value;
+  const grado = document.getElementById('d-grado').value;
+  const anio = document.getElementById('d-anio').value;
+
+  let filas = '';
+  materias.forEach((mat,mi) => {
+    let proms = [];
+    for(let t=1;t<=3;t++) {
+      if(!calificaciones[t][mi]||!calificaciones[t][mi][ei]) { proms.push('-'); continue; }
+      let vals = calificaciones[t][mi][ei].filter(v=>v!==''&&!isNaN(v)).map(Number);
+      proms.push(vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'-');
+    }
+    let pfs = proms.filter(p=>p!=='-').map(Number);
+    let pf = pfs.length?(pfs.reduce((a,b)=>a+b,0)/pfs.length).toFixed(1):'-';
+    let cls = pf==='-'?'':`nota-${pf>=4.5?'a':pf>=3.5?'b':pf>=2.5?'c':'d'}`;
+    filas+=`<tr><td>${mi+1}. ${mat}</td><td>${proms[0]}</td><td>${proms[1]}</td><td>${proms[2]}</td><td><span class="nota-badge ${cls}">${pf}</span></td></tr>`;
+  });
+
+  document.getElementById('boletin-contenido').innerHTML = `
+    <div class="boletin">
+      <div class="boletin-header">
+        <h2>${escuela}</h2>
+        <p>Boletín Oficial de Calificaciones · Año ${anio}</p>
+      </div>
+      <div class="boletin-info">
+        <div class="boletin-info-item"><span>Estudiante</span>${e.nombre}</div>
+        <div class="boletin-info-item"><span>Grado</span>${grado}</div>
+        <div class="boletin-info-item"><span>Docente</span>${docente}</div>
+      </div>
+      <div style="padding:16px 24px">
+        <table class="boletin-table">
+          <thead><tr><th>Asignatura</th><th>I Trimestre</th><th>II Trimestre</th><th>III Trimestre</th><th>Promedio Final</th></tr></thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>
+      <div class="boletin-footer">Docente: ${docente} · ${escuela}</div>
+    </div>`;
+}
+
+// ==================== HORARIO ====================
+function renderHorario() {
+  const dias = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+  const tbody = document.getElementById('body-horario');
+  tbody.innerHTML = '';
+  horarioHoras.forEach(h => {
+    const tr = document.createElement('tr');
+    if(h==='RECESO') {
+      tr.innerHTML=`<td colspan="6" class="receso">⏸ RECESO ACADÉMICO</td>`;
+    } else {
+      let cells = `<td><div class="hora-lbl">${h}</div></td>`;
+      dias.forEach(d => {
+        let v = (horario[h]&&horario[h][d])||'';
+        cells+=`<td><input type="text" value="${v}" placeholder="Asignatura" onchange="if(!horario['${h}'])horario['${h}']={};horario['${h}']['${d}']=this.value"></td>`;
+      });
+      tr.innerHTML=cells;
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ==================== EXPORTAR EXCEL ====================
+function exportarExcel() {
+  const wb = XLSX.utils.book_new();
+  const esc = document.getElementById('d-escuela').value;
+  const doc = document.getElementById('d-docente').value;
+  const grado = document.getElementById('d-grado').value;
+  const anio = document.getElementById('d-anio').value;
+  const aula = document.getElementById('d-aula').value;
+  const jornada = document.getElementById('d-jornada').value;
+
+  // ---- _METADATA (para importación perfecta) ----
+  let meta = [['_METADATA_V2'],['escuela',esc],['docente',doc],['grado',grado],['anio',anio],['aula',aula],['jornada',jornada],['materias',JSON.stringify(materias)]];
+  for(let t=1;t<=3;t++) {
+    let actObj = {};
+    for(let m=0;m<materias.length;m++) actObj[m] = actividades[t][m]||[];
+    meta.push([`actividades_T${t}`, JSON.stringify(actObj)]);
+  }
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(meta), '_METADATA');
+
+  // ---- DATOS ESTUDIANTES ----
+  let estData = [['REGISTRO DE ESTUDIANTES'],[], ['N°','Nombre','Cédula','Sexo','Fecha Nacimiento','Condición','Nombre Acudiente','Teléfono']];
+  estudiantes.forEach((e,i) => estData.push([i+1,e.nombre,e.cedula,e.sexo,e.nacimiento,e.condicion,e.acudiente,e.telefono]));
+  const wsEst = XLSX.utils.aoa_to_sheet(estData);
+  wsEst['!cols'] = [10,30,18,8,18,15,28,14].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb, wsEst, 'ESTUDIANTES');
+
+  // ---- CALIFICACIONES por trimestre/materia ----
+  for(let t=1;t<=3;t++) {
+    let tn = t===1?'TI':t===2?'TII':'TIII';
+    materias.forEach((mat,mi) => {
+      const acts = actividades[t][mi]||[];
+      let data = [[`ASIGNATURA: ${mat}`,'','','',`GRADO: ${grado}`,'','',`DOCENTE: ${doc}`],
+        [`AÑO LECTIVO: ${anio}`,'','',`JORNADA: ${jornada}`],
+        ['FECHAS:',...acts.map(a=>a.fecha||'')],
+        ['N°','ESTUDIANTE',...acts.map((a,ai)=>`${ai+1}. ${a.nombre}`),'PROMEDIO']];
+      estudiantes.forEach((e,ei) => {
+        let vals = calificaciones[t][mi]&&calificaciones[t][mi][ei]?calificaciones[t][mi][ei]:[];
+        let nums = vals.filter(v=>v!==''&&!isNaN(v)).map(Number);
+        let prom = nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2):'';
+        data.push([ei+1,e.nombre,...acts.map((_,ai)=>vals[ai]||''),prom]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [{wch:5},{wch:28},...acts.map(()=>({wch:14})),{wch:12}];
+      let sn = `${tn}-${mat}`.substring(0,31);
+      XLSX.utils.book_append_sheet(wb, ws, sn);
+    });
+  }
+
+  // ---- ASISTENCIA ----
+  for(let t=1;t<=3;t++) {
+    let tn = t===1?'TI':t===2?'TII':'TIII';
+    mesesPorTri[String(t)].forEach(mes => {
+      let data = [[`ASISTENCIA ${mes.toUpperCase()} - TRIMESTRE ${tn}`],
+        [`Docente: ${doc}`,'','',`Grado: ${grado}`,'','','','',`Aula: ${aula}`],[],
+        ['N°','ESTUDIANTE','SEXO',...Array.from({length:30},(_,i)=>i+1),'Ausencias','Tardanzas','Asistencia']];
+      estudiantes.forEach((e,ei) => {
+        let dias = (asistencia[t]&&asistencia[t][mes]&&asistencia[t][mes][ei])||Array(30).fill('');
+        let P=0,A=0,T=0;
+        dias.forEach(d=>{if(d==='P')P++;if(d==='A')A++;if(d==='T')T++;});
+        data.push([ei+1,e.nombre,e.sexo,...dias,A,T,P]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [{wch:5},{wch:22},{wch:5},...Array(30).fill({wch:3}),{wch:10},{wch:10},{wch:10}];
+      XLSX.utils.book_append_sheet(wb, ws, `ASIST-${tn}-${mes.substring(0,4)}`);
+    });
+  }
+
+  // ---- HORARIO ----
+  const dias = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+  let horData = [[`HORARIO SEMANAL - ${grado} - AÑO ${anio}`],[`Docente: ${doc}`,'','',`Aula: ${aula}`,'',`Jornada: ${jornada}`],[],['HORA',...dias]];
+  horarioHoras.forEach(h => {
+    if(h==='RECESO') horData.push(['RECESO ACADÉMICO','','','','','']);
+    else horData.push([h,...dias.map(d=>(horario[h]&&horario[h][d])||'')]);
+  });
+  const wsHor = XLSX.utils.aoa_to_sheet(horData);
+  wsHor['!cols'] = [{wch:14},...dias.map(()=>({wch:20}))];
+  XLSX.utils.book_append_sheet(wb, wsHor, 'HORARIO');
+
+  // ---- CONSOLIDADO ----
+  let consol = [[`CONSOLIDADO - ${grado} - ${anio}`],[`Escuela: ${esc}`,'',`Docente: ${doc}`],[],['N°','ESTUDIANTE',...materias.map(m=>m.substring(0,12)),'PROM. GENERAL']];
+  estudiantes.forEach((e,ei) => {
+    let proms = materias.map((_,mi) => { let av=[]; for(let t=1;t<=3;t++){if(calificaciones[t][mi]&&calificaciones[t][mi][ei]) av.push(...calificaciones[t][mi][ei].filter(v=>v!==''&&!isNaN(v)).map(Number));} return av.length?(av.reduce((a,b)=>a+b,0)/av.length).toFixed(2):''; });
+    let pfs = proms.filter(p=>p!=='').map(Number);
+    consol.push([ei+1,e.nombre,...proms,pfs.length?(pfs.reduce((a,b)=>a+b,0)/pfs.length).toFixed(2):'']);
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(consol), 'CONSOLIDADO');
+
+  XLSX.writeFile(wb, `Sistema_Calificacion_${grado.replace(/[°\s]/g,'')}_${anio}.xlsx`);
+  toast('¡Excel exportado exitosamente!');
+}
+
+// ==================== IMPORTAR EXCEL ====================
+function importarExcel(input) {
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const wb = XLSX.read(ev.target.result, {type:'array'});
+      const nombres = wb.SheetNames;
+      // Detectar si tiene _METADATA (exportado por este sistema)
+      if(nombres.includes('_METADATA')) { importarPropio(wb); }
+      else { importarGenerico(wb); }
+      input.value = '';
+    } catch(err) { alert('Error al leer el archivo: ' + err.message); input.value=''; }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function importarPropio(wb) {
+  const meta = XLSX.utils.sheet_to_json(wb.Sheets['_METADATA'], {header:1});
+  if(!meta[0] || meta[0][0]!=='_METADATA_V2') { alert('Formato de metadata no reconocido'); return; }
+  let cfg = {};
+  meta.forEach(r => { if(r[0]&&r[1]!==undefined) cfg[r[0]] = r[1]; });
+
+  // Datos generales
+  if(cfg.escuela) document.getElementById('d-escuela').value = cfg.escuela;
+  if(cfg.docente) document.getElementById('d-docente').value = cfg.docente;
+  if(cfg.grado) document.getElementById('d-grado').value = cfg.grado;
+  if(cfg.anio) document.getElementById('d-anio').value = cfg.anio;
+  if(cfg.aula) document.getElementById('d-aula').value = cfg.aula;
+  if(cfg.jornada) document.getElementById('d-jornada').value = cfg.jornada;
+  if(cfg.materias) materias = JSON.parse(cfg.materias);
+
+  // Actividades
+  for(let t=1;t<=3;t++) {
+    let key = `actividades_T${t}`;
+    if(cfg[key]) { let obj = JSON.parse(cfg[key]); for(let k in obj) actividades[t][parseInt(k)] = obj[k]; }
+  }
+
+  // Estudiantes
+  if(wb.Sheets['ESTUDIANTES']) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets['ESTUDIANTES'], {header:1});
+    let dataStart = rows.findIndex(r => r[0]==='N°' || r[0]==='N\u00b0');
+    if(dataStart===-1) dataStart = 2;
+    estudiantes = [];
+    for(let i=dataStart+1; i<rows.length; i++) {
+      let r = rows[i]; if(!r||!r[1]) continue;
+      estudiantes.push({id:Date.now()+i, nombre:String(r[1]||''), cedula:String(r[2]||''), sexo:String(r[3]||'M'), nacimiento:String(r[4]||''), condicion:String(r[5]||'Regular'), acudiente:String(r[6]||''), telefono:String(r[7]||'')});
+    }
+  }
+
+  // Calificaciones
+  for(let t=1;t<=3;t++) {
+    let tn = t===1?'TI':t===2?'TII':'TIII';
+    calificaciones[t] = {};
+    materias.forEach((mat,mi) => {
+      calificaciones[t][mi] = {};
+      let sn = `${tn}-${mat}`.substring(0,31);
+      let ws = wb.Sheets[sn];
+      if(!ws) return;
+      let rows = XLSX.utils.sheet_to_json(ws, {header:1});
+      let hdrIdx = rows.findIndex(r => r[0]==='N°' || r[0]==='N\u00b0');
+      if(hdrIdx===-1) return;
+      let numActs = (actividades[t][mi]||[]).length;
+      for(let i=hdrIdx+1; i<rows.length; i++) {
+        let r = rows[i]; if(!r||r[0]===undefined) continue;
+        let ei = i - hdrIdx - 1;
+        calificaciones[t][mi][ei] = [];
+        for(let a=0; a<numActs; a++) {
+          let v = r[2+a]; calificaciones[t][mi][ei].push(v!==undefined&&v!==''?v:'');
+        }
+      }
+    });
+  }
+
+  // Asistencia
+  for(let t=1;t<=3;t++) {
+    let tn = t===1?'TI':t===2?'TII':'TIII';
+    asistencia[t] = {};
+    mesesPorTri[String(t)].forEach(mes => {
+      asistencia[t][mes] = {};
+      let sn = `ASIST-${tn}-${mes.substring(0,4)}`;
+      let ws = wb.Sheets[sn];
+      if(!ws) { for(let e=0;e<estudiantes.length;e++) asistencia[t][mes][e]=Array(30).fill(''); return; }
+      let rows = XLSX.utils.sheet_to_json(ws, {header:1});
+      let hdrIdx = rows.findIndex(r => r[0]==='N°' || r[0]==='N\u00b0');
+      if(hdrIdx===-1) { for(let e=0;e<estudiantes.length;e++) asistencia[t][mes][e]=Array(30).fill(''); return; }
+      for(let i=hdrIdx+1; i<rows.length; i++) {
+        let r = rows[i]; if(!r||r[0]===undefined) continue;
+        let ei = i - hdrIdx - 1;
+        asistencia[t][mes][ei] = [];
+        for(let d=0;d<30;d++) { let v=String(r[3+d]||'').trim().toUpperCase(); asistencia[t][mes][ei].push(['P','A','T'].includes(v)?v:''); }
+      }
+    });
+  }
+
+  // Horario
+  if(wb.Sheets['HORARIO']) {
+    let rows = XLSX.utils.sheet_to_json(wb.Sheets['HORARIO'], {header:1});
+    let hdrIdx = rows.findIndex(r => r[0]==='HORA');
+    if(hdrIdx!==-1) {
+      const diasH = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+      horario = {};
+      for(let i=hdrIdx+1; i<rows.length; i++) {
+        let r = rows[i]; if(!r||!r[0]) continue;
+        let h = String(r[0]);
+        if(h.includes('RECESO')) continue;
+        horario[h] = {};
+        diasH.forEach((d,di) => { if(r[1+di]) horario[h][d] = String(r[1+di]); });
+      }
+    }
+  }
+
+  renderAll();
+  toast('¡Datos importados exitosamente!');
+}
+
+function importarGenerico(wb) {
+  const nombres = wb.SheetNames;
+  // Buscar hoja de estudiantes
+  let estSheet = nombres.find(n => n.toUpperCase().includes('ESTUD') || n.toUpperCase().includes('DATOS'));
+  if(estSheet) {
+    let rows = XLSX.utils.sheet_to_json(wb.Sheets[estSheet], {header:1});
+    let hdrIdx = rows.findIndex(r => r && (String(r[0]).includes('N') && String(r[1]).toLowerCase().includes('nombre')));
+    if(hdrIdx===-1) hdrIdx = rows.findIndex(r => r && r.length>=3);
+    if(hdrIdx!==-1) {
+      estudiantes = [];
+      for(let i=hdrIdx+1; i<rows.length; i++) {
+        let r = rows[i]; if(!r||!r[1]) continue;
+        estudiantes.push({id:Date.now()+i, nombre:String(r[1]||''), cedula:String(r[2]||''), sexo:String(r[3]||'M'), nacimiento:String(r[4]||''), condicion:String(r[5]||'Regular'), acudiente:String(r[6]||''), telefono:String(r[7]||'')});
+      }
+    }
+  }
+  // Init structures for new students
+  for(let t=1;t<=3;t++) {
+    if(!calificaciones[t]) calificaciones[t]={};
+    for(let m=0;m<materias.length;m++) {
+      if(!actividades[t][m]) actividades[t][m]=Array.from({length:5},(_,i)=>({nombre:`Actividad ${i+1}`,fecha:''}));
+      if(!calificaciones[t][m]) calificaciones[t][m]={};
+      for(let e=0;e<estudiantes.length;e++) if(!calificaciones[t][m][e]) calificaciones[t][m][e]=Array(actividades[t][m].length).fill('');
+    }
+    if(!asistencia[t]) asistencia[t]={};
+    mesesPorTri[String(t)].forEach(mes => { if(!asistencia[t][mes]) { asistencia[t][mes]={}; for(let e=0;e<estudiantes.length;e++) asistencia[t][mes][e]=Array(30).fill(''); }});
+  }
+  renderAll();
+  toast('Datos importados (formato genérico)');
+}
+
+function renderAll() {
+  renderMaterias(); renderEstudiantes(); renderCalif(); renderAsistencia(); renderHorario(); renderHonor(); renderBoletinSelector(); renderBoletin();
+}
+
+// ==================== TOAST ====================
+function toast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ==================== START ====================
+// init(); // Ya no se inicia automáticamente, se inicia tras el login
+</script>
+</body>
+</html>

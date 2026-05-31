@@ -1,0 +1,290 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a56a0"/>
+      <stop offset="100%" style="stop-color:#2d7dd2"/>
+    </linearGradient>
+    <linearGradient id="card1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#f5f6fa"/>
+    </linearGradient>
+    <linearGradient id="accent-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a7a4a"/>
+      <stop offset="100%" style="stop-color:#27ae60"/>
+    </linearGradient>
+    <linearGradient id="accent-red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#c0392b"/>
+      <stop offset="100%" style="stop-color:#e74c3c"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="#1a56a0" flood-opacity="0.12"/>
+    </filter>
+    <filter id="shadow-sm" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#1a56a0" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Fondo -->
+  <rect width="1200" height="630" fill="#f0f2f8"/>
+
+  <!-- Header -->
+  <rect width="1200" height="72" fill="url(#bg)"/>
+  <rect x="0" y="72" width="1200" height="4" fill="#2d7dd2" opacity="0.3"/>
+
+  <!-- Logo header -->
+  <circle cx="48" cy="36" r="18" fill="white" opacity="0.2"/>
+  <text x="36" y="42" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700" fill="white">📘</text>
+  <text x="76" y="33" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="white">Sistema de Calificación Escolar</text>
+  <text x="76" y="50" font-family="Segoe UI, sans-serif" font-size="11" fill="white" opacity="0.75">Año Lectivo 2026</text>
+
+  <!-- Botones header -->
+  <rect x="900" y="20" width="130" height="32" rx="8" fill="white"/>
+  <text x="920" y="41" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a56a0">📤 Exportar Excel</text>
+  <rect x="1045" y="20" width="130" height="32" rx="8" fill="white" opacity="0.9"/>
+  <text x="1065" y="41" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a56a0">📥 Importar Excel</text>
+
+  <!-- Nav tabs -->
+  <rect x="0" y="76" width="1200" height="48" fill="white"/>
+  <rect x="0" y="120" width="1200" height="2" fill="#dde1ea"/>
+
+  <text x="36" y="105" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#1a56a0">📋 Datos aula</text>
+  <rect x="36" y="118" width="90" height="3" rx="1.5" fill="#1a56a0"/>
+  <text x="145" y="105" font-family="Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#5a6275">👨‍🎓 Estudiantes</text>
+  <text x="260" y="105" font-family="Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#5a6275">📊 Calificaciones</text>
+  <text x="380" y="105" font-family="Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#5a6275">📅 Asistencia</text>
+  <text x="485" y="105" font-family="Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#5a6275">🏆 Boletín</text>
+  <text x="570" y="105" font-family="Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#5a6275">🥇 Cuadro de Honor</text>
+  <text x="700" y="105" font-family="Segoe UI, sans-serif" font-size="13" font-weight="500" fill="#5a6275">🕐 Horario</text>
+
+  <!-- Main content area -->
+  <!-- Card: Calificaciones (main focus) -->
+  <rect x="36" y="148" width="768" height="300" rx="16" fill="url(#card1)" filter="url(#shadow)" stroke="#dde1ea" stroke-width="1"/>
+
+  <!-- Card header -->
+  <rect x="36" y="148" width="768" height="48" rx="16" fill="white"/>
+  <rect x="36" y="180" width="768" height="1" fill="#dde1ea"/>
+  <text x="56" y="177" font-family="Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#1a1f2e">📊 Calificaciones — I Trimestre</text>
+
+  <!-- Subject tabs -->
+  <rect x="56" y="200" width="74" height="28" rx="6" fill="#1a56a0"/>
+  <text x="63" y="219" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Matemáticas</text>
+  <rect x="137" y="200" width="70" height="28" rx="6" fill="#e8f0fb"/>
+  <text x="144" y="219" font-family="Segoe UI, sans-serif" font-size="11" fill="#1a56a0">Español</text>
+  <rect x="214" y="200" width="65" height="28" rx="6" fill="#e8f0fb"/>
+  <text x="221" y="219" font-family="Segoe UI, sans-serif" font-size="11" fill="#1a56a0">C. Sociales</text>
+  <rect x="286" y="200" width="55" height="28" rx="6" fill="#e8f0fb"/>
+  <text x="293" y="219" font-family="Segoe UI, sans-serif" font-size="11" fill="#1a56a0">Inglés</text>
+
+  <!-- Mini table header -->
+  <rect x="56" y="240" width="730" height="28" rx="6" fill="#1a56a0"/>
+  <text x="70" y="259" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Estudiante</text>
+  <text x="330" y="259" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Act. 1</text>
+  <text x="400" y="259" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Act. 2</text>
+  <text x="470" y="259" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Act. 3</text>
+  <text x="540" y="259" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Act. 4</text>
+  <text x="610" y="259" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Act. 5</text>
+  <text x="700" y="259" font-family="Segoe UI, sans-serif" font-size="11" font-weight="600" fill="white">Promedio</text>
+
+  <!-- Row 1 -->
+  <rect x="56" y="270" width="730" height="32" rx="0" fill="white"/>
+  <text x="70" y="291" font-family="Segoe UI, sans-serif" font-size="12" fill="#1a1f2e">María González</text>
+  <!-- Grade badges -->
+  <rect x="318" y="275" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="325" y="290" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">4.5</text>
+  <rect x="388" y="275" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="395" y="290" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">5.0</text>
+  <rect x="458" y="275" width="36" height="22" rx="6" fill="#e8f0fb"/>
+  <text x="462" y="290" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a56a0">3.8</text>
+  <rect x="528" y="275" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="535" y="290" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">4.6</text>
+  <rect x="598" y="275" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="605" y="290" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">4.8</text>
+  <rect x="688" y="274" width="60" height="24" rx="8" fill="url(#accent-green)"/>
+  <text x="699" y="290" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="white">4.54 🟢</text>
+
+  <rect x="56" y="302" width="730" height="1" fill="#f0f2f8"/>
+
+  <!-- Row 2 -->
+  <rect x="56" y="303" width="730" height="32" rx="0" fill="#fafbfc"/>
+  <text x="70" y="324" font-family="Segoe UI, sans-serif" font-size="12" fill="#1a1f2e">Carlos Pérez</text>
+  <rect x="318" y="308" width="36" height="22" rx="6" fill="#fef9e7"/>
+  <text x="324" y="323" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#f39c12">3.0</text>
+  <rect x="388" y="308" width="36" height="22" rx="6" fill="#e8f0fb"/>
+  <text x="392" y="323" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a56a0">3.5</text>
+  <rect x="458" y="308" width="36" height="22" rx="6" fill="#fdecea"/>
+  <text x="464" y="323" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#c0392b">2.0</text>
+  <rect x="528" y="308" width="36" height="22" rx="6" fill="#fef9e7"/>
+  <text x="534" y="323" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#f39c12">3.2</text>
+  <rect x="598" y="308" width="36" height="22" rx="6" fill="#e8f0fb"/>
+  <text x="602" y="323" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a56a0">3.8</text>
+  <rect x="688" y="307" width="60" height="24" rx="8" fill="#4a7fc1"/>
+  <text x="699" y="323" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="white">3.10 🔵</text>
+
+  <rect x="56" y="335" width="730" height="1" fill="#f0f2f8"/>
+
+  <!-- Row 3 -->
+  <rect x="56" y="336" width="730" height="32" rx="0" fill="white"/>
+  <text x="70" y="357" font-family="Segoe UI, sans-serif" font-size="12" fill="#1a1f2e">Ana Rodríguez</text>
+  <rect x="318" y="341" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="325" y="356" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">4.8</text>
+  <rect x="388" y="341" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="395" y="356" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">4.7</text>
+  <rect x="458" y="341" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="465" y="356" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">4.9</text>
+  <rect x="528" y="341" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="535" y="356" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">5.0</text>
+  <rect x="598" y="341" width="36" height="22" rx="6" fill="#e6f4ec"/>
+  <text x="605" y="356" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#1a7a4a">4.8</text>
+  <rect x="688" y="340" width="60" height="24" rx="8" fill="url(#accent-green)"/>
+  <text x="699" y="356" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="white">4.84 🟢</text>
+
+  <!-- Right sidebar: Cuadro de Honor -->
+  <rect x="828" y="148" width="336" height="300" rx="16" fill="url(#card1)" filter="url(#shadow)" stroke="#dde1ea" stroke-width="1"/>
+  <rect x="828" y="148" width="336" height="48" rx="16" fill="white"/>
+  <rect x="828" y="180" width="336" height="1" fill="#dde1ea"/>
+  <text x="848" y="178" font-family="Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#1a1f2e">🥇 Cuadro de Honor</text>
+
+  <!-- Medal 1 -->
+  <rect x="848" y="196" width="296" height="44" rx="10" fill="#fff8e1" stroke="#ffe082" stroke-width="1"/>
+  <text x="862" y="224" font-family="Segoe UI, sans-serif" font-size="20">🥇</text>
+  <text x="890" y="218" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#1a1f2e">Ana Rodríguez</text>
+  <text x="890" y="233" font-family="Segoe UI, sans-serif" font-size="10" fill="#5a6275">Promedio: 4.84 · 5 materias</text>
+  <rect x="1090" y="204" width="40" height="28" rx="8" fill="url(#accent-green)"/>
+  <text x="1097" y="223" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="white">4.84</text>
+
+  <!-- Medal 2 -->
+  <rect x="848" y="248" width="296" height="44" rx="10" fill="#f5f5f5" stroke="#e0e0e0" stroke-width="1"/>
+  <text x="862" y="276" font-family="Segoe UI, sans-serif" font-size="20">🥈</text>
+  <text x="890" y="270" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#1a1f2e">María González</text>
+  <text x="890" y="285" font-family="Segoe UI, sans-serif" font-size="10" fill="#5a6275">Promedio: 4.54 · 5 materias</text>
+  <rect x="1090" y="256" width="40" height="28" rx="8" fill="url(#accent-green)"/>
+  <text x="1097" y="275" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="white">4.54</text>
+
+  <!-- Medal 3 -->
+  <rect x="848" y="300" width="296" height="44" rx="10" fill="#fff3e0" stroke="#ffcc80" stroke-width="1"/>
+  <text x="862" y="328" font-family="Segoe UI, sans-serif" font-size="20">🥉</text>
+  <text x="890" y="322" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#1a1f2e">Luis Martínez</text>
+  <text x="890" y="337" font-family="Segoe UI, sans-serif" font-size="10" fill="#5a6275">Promedio: 4.20 · 5 materias</text>
+  <rect x="1090" y="308" width="40" height="28" rx="8" fill="#4a7fc1"/>
+  <text x="1097" y="327" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="white">4.20</text>
+
+  <!-- KPI cards -->
+  <rect x="848" y="356" width="68" height="40" rx="8" fill="#e8f0fb"/>
+  <text x="860" y="376" font-family="Segoe UI, sans-serif" font-size="10" fill="#1a56a0">Total</text>
+  <text x="856" y="390" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1a56a0">24</text>
+
+  <rect x="926" y="356" width="68" height="40" rx="8" fill="#e6f4ec"/>
+  <text x="930" y="376" font-family="Segoe UI, sans-serif" font-size="10" fill="#1a7a4a">Honor</text>
+  <text x="938" y="390" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1a7a4a">8</text>
+
+  <rect x="1004" y="356" width="72" height="40" rx="8" fill="#fef9e7"/>
+  <text x="1012" y="376" font-family="Segoe UI, sans-serif" font-size="10" fill="#f39c12">Prom. Gral</text>
+  <text x="1018" y="390" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#f39c12">3.85</text>
+
+  <rect x="1086" y="356" width="62" height="40" rx="8" fill="#fdecea"/>
+  <text x="1094" y="376" font-family="Segoe UI, sans-serif" font-size="10" fill="#c0392b">Nota más</text>
+  <text x="1102" y="390" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#c0392b">4.84</text>
+
+  <!-- Bottom bar: Asistencia preview -->
+  <rect x="36" y="468" width="520" height="140" rx="16" fill="url(#card1)" filter="url(#shadow)" stroke="#dde1ea" stroke-width="1"/>
+  <rect x="36" y="468" width="520" height="42" rx="16" fill="white"/>
+  <rect x="36" y="496" width="520" height="1" fill="#dde1ea"/>
+  <text x="56" y="495" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#1a1f2e">📅 Asistencia — Marzo</text>
+
+  <!-- Attendance grid labels -->
+  <text x="56" y="528" font-family="Segoe UI, sans-serif" font-size="10" fill="#5a6275">Estudiante</text>
+
+  <!-- Day headers -->
+  <text x="140" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">1</text>
+  <text x="164" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">2</text>
+  <text x="188" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">3</text>
+  <text x="212" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">4</text>
+  <text x="236" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">5</text>
+  <text x="260" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">6</text>
+  <text x="284" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">7</text>
+  <text x="308" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">8</text>
+  <text x="332" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">9</text>
+  <text x="352" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">10</text>
+  <text x="378" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">11</text>
+  <text x="402" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">12</text>
+  <text x="426" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">13</text>
+  <text x="450" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">14</text>
+  <text x="474" y="528" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">15</text>
+
+  <!-- Attendance row 1 -->
+  <text x="56" y="550" font-family="Segoe UI, sans-serif" font-size="11" fill="#1a1f2e">María G.</text>
+  <circle cx="145" cy="545" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="141" y="549" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="169" cy="545" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="165" y="549" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="193" cy="545" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="189" y="549" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="217" cy="545" r="9" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="213" y="549" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#c0392b">A</text>
+  <circle cx="241" cy="545" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="237" y="549" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="265" cy="545" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="261" y="549" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="289" cy="545" r="9" fill="#fef9e7" stroke="#f39c12" stroke-width="1.5"/>
+  <text x="285" y="549" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#f39c12">T</text>
+
+  <!-- Attendance row 2 -->
+  <text x="56" y="574" font-family="Segoe UI, sans-serif" font-size="11" fill="#1a1f2e">Carlos P.</text>
+  <circle cx="145" cy="569" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="141" y="573" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="169" cy="569" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="165" y="573" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="193" cy="569" r="9" fill="#fef9e7" stroke="#f39c12" stroke-width="1.5"/>
+  <text x="189" y="573" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#f39c12">T</text>
+  <circle cx="217" cy="569" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="213" y="573" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="241" cy="569" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="237" y="573" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+  <circle cx="265" cy="569" r="9" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="261" y="573" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#c0392b">A</text>
+  <circle cx="289" cy="569" r="9" fill="#e6f4ec" stroke="#1a7a4a" stroke-width="1.5"/>
+  <text x="285" y="573" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1a7a4a">P</text>
+
+  <!-- Horario preview -->
+  <rect x="576" y="468" width="588" height="140" rx="16" fill="url(#card1)" filter="url(#shadow)" stroke="#dde1ea" stroke-width="1"/>
+  <rect x="576" y="468" width="588" height="42" rx="16" fill="white"/>
+  <rect x="576" y="496" width="588" height="1" fill="#dde1ea"/>
+  <text x="596" y="495" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#1a1f2e">🕐 Horario Semanal</text>
+
+  <!-- Horario mini grid -->
+  <text x="596" y="526" font-family="Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#5a6275">Hora</text>
+  <text x="680" y="526" font-family="Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#5a6275">Lun</text>
+  <text x="752" y="526" font-family="Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#5a6275">Mar</text>
+  <text x="824" y="526" font-family="Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#5a6275">Mié</text>
+  <text x="896" y="526" font-family="Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#5a6275">Jue</text>
+  <text x="968" y="526" font-family="Segoe UI, sans-serif" font-size="9" font-weight="600" fill="#5a6275">Vie</text>
+
+  <!-- Horario rows -->
+  <rect x="576" y="532" width="588" height="24" fill="#fafbfc"/>
+  <text x="596" y="549" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a1f2e">7:00-7:45</text>
+  <text x="676" y="549" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a56a0">Matemáticas</text>
+  <text x="748" y="549" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a56a0">Español</text>
+  <text x="820" y="549" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a56a0">C. Sociales</text>
+  <text x="892" y="549" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a56a0">Inglés</text>
+  <text x="964" y="549" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a56a0">Matemáticas</text>
+
+  <rect x="576" y="556" width="588" height="24" fill="white"/>
+  <text x="596" y="573" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a1f2e">7:45-8:30</text>
+  <text x="676" y="573" font-family="Segoe UI, sans-serif" font-size="9" fill="#27ae60">Español</text>
+  <text x="748" y="573" font-family="Segoe UI, sans-serif" font-size="9" fill="#27ae60">Matemáticas</text>
+  <text x="820" y="573" font-family="Segoe UI, sans-serif" font-size="9" fill="#27ae60">C. Naturales</text>
+  <text x="892" y="573" font-family="Segoe UI, sans-serif" font-size="9" fill="#27ae60">Religión</text>
+  <text x="964" y="573" font-family="Segoe UI, sans-serif" font-size="9" fill="#27ae60">Artística</text>
+
+  <rect x="576" y="580" width="588" height="24" fill="#fafbfc"/>
+  <text x="596" y="597" font-family="Segoe UI, sans-serif" font-size="9" fill="#1a1f2e">8:30-9:15</text>
+  <text x="676" y="597" font-family="Segoe UI, sans-serif" font-size="9" fill="#e67e22">C. Naturales</text>
+  <text x="748" y="597" font-family="Segoe UI, sans-serif" font-size="9" fill="#e67e22">C. Sociales</text>
+  <text x="820" y="597" font-family="Segoe UI, sans-serif" font-size="9" fill="#e67e22">Matemáticas</text>
+  <text x="892" y="597" font-family="Segoe UI, sans-serif" font-size="9" fill="#e67e22">Tecnología</text>
+  <text x="964" y="597" font-family="Segoe UI, sans-serif" font-size="9" fill="#e67e22">Español</text>
+
+  <!-- Footer -->
+  <rect x="0" y="620" width="1200" height="10" fill="url(#bg)" opacity="0.05"/>
+  <text x="36" y="620" font-family="Segoe UI, sans-serif" font-size="9" fill="#5a6275">© 2025-2026 · Creado por Jorge Polanco · Sistema de Calificación Escolar</text>
+</svg>
